@@ -12,6 +12,7 @@ UORC (Universal Object Reference Compression) is a lossless compression system f
 - [Streaming, repeated content and integrity](#streaming-repeated-content-and-integrity)
 - [What the evidence establishes](#what-the-evidence-establishes)
 - [Source reading map](#source-reading-map)
+- [Related repositories and source ownership](#related-repositories-and-source-ownership)
 
 ## Try the compressor
 
@@ -91,5 +92,16 @@ The [conformance register](../CONFORMANCE.md) and [verification summary](../UORC
 | What is actually serialized? | [Archive](../crates/uorc/src/archive.rs), [frame model](../src/Uorc/Wire/Frame.lex.tex), [frame parser](../src/Uorc/Wire/FrameParse.lex.tex), [varint](../UORC-VARINT.md) |
 | What does program search do? | [Search engine](../src/Uorc/Search/Engine.lex.tex), [synthesis](../src/Uorc/Search/Synthesis.lex.tex), [certification](../src/Uorc/Search/Certification.lex.tex) |
 | What is proved and what is measured? | [Claim authority](../src/Uorc/Claims.lex.tex), [performance model](../src/Uorc/Performance.lex.tex), [conformance](../CONFORMANCE.md), [verification](../UORC-VERIFICATION.md), [releases](https://github.com/UOR-Foundation/compression/releases) |
+
+## Related repositories and source ownership
+
+Keep the compression algorithm, archive layout and product behavior in this repository's LexLean sources. For details maintained upstream, consult their canonical repositories:
+
+| Upstream project | Where to look |
+| --- | --- |
+| [LexLean](https://github.com/UOR-Foundation/lexlean) | Language, compiler, production export and verification machinery |
+| [PrismPM](https://github.com/UOR-Foundation/prismpm) | SDK, project template, packaging and execution contracts |
+
+The compression repository's [compiler pin](../lexlean.pin.json), [language lock](../lexlean.lock) and [SDK lock](../prismpm.lock) identify the versions relevant to this checkout. Upstream default branches may move independently; follow the pinned revisions when reproducing a specific release or proof. These links describe tooling dependencies, not additional compression specifications.
 
 This explanatory guide was prepared against source revision `f3587217f2a6ee41ee096a0573f18f38221957a8`. For exact current behavior, consult the linked authority and implementation at the revision being evaluated.

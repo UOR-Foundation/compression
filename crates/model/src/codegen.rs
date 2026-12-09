@@ -370,10 +370,37 @@ pub fn render_readme(graph: &AuthorityGraph) -> String {
     let _ = writeln!(out);
     let _ = writeln!(out, "# {}", c.product_name);
     let _ = writeln!(out);
+    let _ = writeln!(out, "Storing and moving large files costs space and time. A lossless compressor reduces the representation while letting you recover every original byte.");
+    let _ = writeln!(out);
     let _ = writeln!(out, "{}", c.purpose);
     let _ = writeln!(out);
-    let _ = writeln!(out, "[Status](#current-status) · [Authority](#authority) · [Scope](#scope) · [Claim boundaries](#claim-boundaries) · [Evidence classification](#evidence-classification)");
+    let _ = writeln!(out, "[Try in your browser](https://uor-foundation.github.io/compression/) · [Native releases](https://github.com/UOR-Foundation/compression/releases) · [How compression works](docs/compression-guide.md)");
+    let _ = writeln!(out);
+    let _ = writeln!(out, "[Quick start](#quick-start) · [Compression scheme](#compression-scheme) · [Status](#current-status) · [Authority](#authority) · [Scope](#scope) · [Claim boundaries](#claim-boundaries) · [Evidence classification](#evidence-classification)");
     let _ = writeln!(out, "[Research dispositions](#current-research-dispositions) · [Dependency boundaries](#evidence-and-dependency-boundaries) · [Research position](#research-position) · [Repository evidence](#repository-evidence)");
+    let _ = writeln!(out);
+    let _ = writeln!(out, "## Quick start");
+    let _ = writeln!(out);
+    let _ = writeln!(out, "Open the [browser client](https://uor-foundation.github.io/compression/) or choose a compatible native archive from [GitHub Releases](https://github.com/UOR-Foundation/compression/releases). See the [compression guide](docs/compression-guide.md#try-the-compressor) for installation context and verification steps.");
+    let _ = writeln!(out);
+    let _ = writeln!(
+        out,
+        "With `uorc` available on your PATH, use a small file in a fresh scratch directory:"
+    );
+    let _ = writeln!(out);
+    let _ = writeln!(out, "```sh");
+    let _ = writeln!(out, "uorc compress input.txt -o input.uorc");
+    let _ = writeln!(out, "uorc verify input.uorc input.txt");
+    let _ = writeln!(out, "uorc decompress input.uorc -o restored.txt");
+    let _ = writeln!(out, "```");
+    let _ = writeln!(out);
+    let _ = writeln!(out, "A successful verification checks the archive against the original file. The restored file can then be compared byte for byte. This example demonstrates reconstruction, not a promised compression ratio.");
+    let _ = writeln!(out);
+    let _ = writeln!(out, "## Compression scheme");
+    let _ = writeln!(out);
+    let _ = writeln!(out, "The client partitions input into frames, evaluates applicable coding strategies and chooses a representation using archive size and decode work. The context-mixing codec learns from the input as it encodes; reference frames can represent repeated data, and optional bounded program search considers additional reconstruction programs. A raw representation remains an alternative when coding would increase archive size.");
+    let _ = writeln!(out);
+    let _ = writeln!(out, "Start with the [compression guide](docs/compression-guide.md) for the encoder-to-decoder journey, executable archives, streaming, integrity and benchmark limitations. It links directly to the [native client](crates/uorc/src/lib.rs), [strategy portfolio](crates/uorc/src/portfolio.rs), [context-mixing codec](crates/uorc/src/ncm.rs) and [formal client model](client/src/Uorc/Client.lex.tex). The guide explains these sources without replacing their authority.");
     let _ = writeln!(out);
     let _ = writeln!(out, "## Current status");
     let _ = writeln!(out);
@@ -431,6 +458,9 @@ pub fn render_readme(graph: &AuthorityGraph) -> String {
         out,
         "- `just vv` is the complete repository acceptance gate; targeted commands are subsets only."
     );
+
+    let _ = writeln!(out, "- [LexLean](https://github.com/UOR-Foundation/lexlean) and [PrismPM](https://github.com/UOR-Foundation/prismpm) maintain the upstream compiler and SDK tooling. See the project locks for the exact selected revisions.");
+    let _ = writeln!(out, "- License: [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), as declared in the workspace manifest.");
 
     out
 }
@@ -602,7 +632,13 @@ mod tests {
         assert!(readme.contains("](assets/readme-banner-PLACEHOLDER.png)"));
         assert!(!readme.contains(".svg"));
         assert!(readme.contains(&format!("# {}", graph.charter.product_name)));
+        assert!(readme.contains("](docs/compression-guide.md)"));
+        assert!(crate::repo_root()
+            .join("docs/compression-guide.md")
+            .is_file());
         for (label, heading) in [
+            ("#quick-start", "## Quick start"),
+            ("#compression-scheme", "## Compression scheme"),
             ("#current-status", "## Current status"),
             ("#authority", "## Authority"),
             ("#scope", "## Scope"),
