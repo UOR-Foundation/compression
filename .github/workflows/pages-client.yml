@@ -10,6 +10,7 @@ name: pages client
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   push:
     branches: [main]
   workflow_dispatch:
@@ -23,6 +24,8 @@ concurrency:
 
 jobs:
   route:
+    # Drafts cannot merge. Reclassify their exact tree when marked ready.
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: pages client / factory route
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -37,6 +40,9 @@ jobs:
       - name: Route the page acceptance by its own inputs
         id: route
         run: node scripts/factory.mjs route pages | tee -a "$GITHUB_OUTPUT"
+      - name: Reject an unavailable or refuted route
+        if: steps.route.outputs.route != 'observe' && steps.route.outputs.route != 'proved'
+        run: exit 1
 
   acceptance:
     name: pages client / product model acceptance

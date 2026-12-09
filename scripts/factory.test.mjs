@@ -1,6 +1,7 @@
 // node --test scripts/factory.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {covered, route, reweigh, schedule, parseStore, releaseStep, RELEASE_STAGES, trainQueue, trainStep, mergeTrain, REQUIRED_CHECKS, TRAIN_LABEL, unrecorded} from './factory.mjs';
 
 const graph = {obligations: [
@@ -189,4 +190,23 @@ test('dispatched runs the store has not seen are collected, oldest first, from t
   assert.deepEqual(await unrecorded(g, store, {repository: 'o/r', token: 't', call}), ['7 2', '9 1']);
   assert.equal(asked.length, 2);
   assert.ok(asked.every(u => u.includes('event=workflow_dispatch') && u.includes('status=completed') && u.includes('actor=github-actions%5Bbot%5D')));
+});
+
+// Contract checks over the actual workflow sources, not an independent mock
+// of the workflow. The full factory tests still exercise receipt routing.
+test('optional qualification defers drafts and re-evaluates on readiness', () => {
+  for (const file of ['offline-validation.yml', 'pages-client.yml']) {
+    const source = readFileSync(new URL('../.github/workflows/' + file, import.meta.url), 'utf8');
+    assert.match(source, /pull_request:\n    types: \[opened, synchronize, reopened, ready_for_review, converted_to_draft\]/);
+    assert.match(source, /route:\n    # Drafts[^\n]*\n    if: github.event_name != 'pull_request' \|\| github.event.pull_request.draft == false/);
+    assert.match(source, /if: steps.route.outputs.route != 'observe' && steps.route.outputs.route != 'proved'\n        run: exit 1/);
+    assert.match(source, /push:\n    branches: \[main\]\n  workflow_dispatch:/);
+  }
+});
+
+test('ordinary labels do not start receipt, release or merge work', () => {
+  const source = readFileSync(new URL('../.github/workflows/factory.yml', import.meta.url), 'utf8');
+  assert.ok(source.includes("if: (github.event_name != 'pull_request_target' || github.event.label.name == 'merge-train') && (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository)"));
+  assert.ok(source.includes("if: always() && needs.receipts.result == 'success'"));
+  assert.ok(source.includes("if: always() && needs.receipts.result == 'success' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.name == 'bootstrap' || github.event.label.name == 'merge-train')"));
 });

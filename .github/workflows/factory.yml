@@ -55,7 +55,8 @@ permissions:
 jobs:
   receipts:
     name: record receipts
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
+    # Ordinary scope labels are inert; only merge-train is operational.
+    if: (github.event_name != 'pull_request_target' || github.event.label.name == 'merge-train') && (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -150,7 +151,7 @@ jobs:
   merge-train:
     name: move the merge train
     needs: receipts
-    if: always() && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.name == 'bootstrap' || github.event.label.name == 'merge-train')
+    if: always() && needs.receipts.result == 'success' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.name == 'bootstrap' || github.event.label.name == 'merge-train')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     concurrency:

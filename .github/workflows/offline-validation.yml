@@ -2,6 +2,7 @@ name: SDK offline reproducibility
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   push:
     branches: [main]
   workflow_dispatch:
@@ -19,6 +20,8 @@ jobs:
   # it runs once per identity of its declared inputs. When an earlier run with
   # the same identity passed, every job below is skipped.
   route:
+    # Drafts cannot merge. Reclassify their exact tree when marked ready.
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: offline formal construction / receipt
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -34,6 +37,9 @@ jobs:
         id: route
         shell: bash
         run: node scripts/factory.mjs route offline >> "$GITHUB_OUTPUT"
+      - name: Reject an unavailable or refuted route
+        if: steps.route.outputs.route != 'observe' && steps.route.outputs.route != 'proved'
+        run: exit 1
   regenerate:
     name: review-only generated projections
     needs: route
