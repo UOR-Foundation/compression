@@ -7,10 +7,34 @@
 
 # UORC — Universal Object Reference Compression
 
+Storing and moving large files costs space and time. A lossless compressor reduces the representation while letting you recover every original byte.
+
 A lossless compression system whose compressed object is an exact executable Universal Object Reference synthesized under explicit accounting and evidence.
 
-[Status](#current-status) · [Authority](#authority) · [Scope](#scope) · [Claim boundaries](#claim-boundaries) · [Evidence classification](#evidence-classification)
+[Try in your browser](https://uor-foundation.github.io/compression/) · [Native releases](https://github.com/UOR-Foundation/compression/releases) · [How compression works](docs/compression-guide.md)
+
+[Quick start](#quick-start) · [Compression scheme](#compression-scheme) · [Status](#current-status) · [Authority](#authority) · [Scope](#scope) · [Claim boundaries](#claim-boundaries) · [Evidence classification](#evidence-classification)
 [Research dispositions](#current-research-dispositions) · [Dependency boundaries](#evidence-and-dependency-boundaries) · [Research position](#research-position) · [Repository evidence](#repository-evidence)
+
+## Quick start
+
+Open the [browser client](https://uor-foundation.github.io/compression/) or choose a compatible native archive from [GitHub Releases](https://github.com/UOR-Foundation/compression/releases). See the [compression guide](docs/compression-guide.md#try-the-compressor) for installation context and verification steps.
+
+With `uorc` available on your PATH, use a small file in a fresh scratch directory:
+
+```sh
+uorc compress input.txt -o input.uorc
+uorc verify input.uorc input.txt
+uorc decompress input.uorc -o restored.txt
+```
+
+A successful verification checks the archive against the original file. The restored file can then be compared byte for byte. This example demonstrates reconstruction, not a promised compression ratio.
+
+## Compression scheme
+
+The client partitions input into frames, evaluates applicable coding strategies and chooses a representation using archive size and decode work. The context-mixing codec learns from the input as it encodes; reference frames can represent repeated data, and optional bounded program search considers additional reconstruction programs. A raw representation remains an alternative when coding would increase archive size.
+
+Start with the [compression guide](docs/compression-guide.md) for the encoder-to-decoder journey, executable archives, streaming, integrity and benchmark limitations. It links directly to the [native client](crates/uorc/src/lib.rs), [strategy portfolio](crates/uorc/src/portfolio.rs), [context-mixing codec](crates/uorc/src/ncm.rs) and [formal client model](client/src/Uorc/Client.lex.tex). The guide explains these sources without replacing their authority.
 
 ## Current status
 
@@ -94,3 +118,5 @@ Compression superiority and record status are not asserted by correctness or pro
 - [UORC-VERIFICATION.md](UORC-VERIFICATION.md) is the generated project verification summary.
 - [AGENTS.md](AGENTS.md), [TEMPLATE-CONTRACT.md](TEMPLATE-CONTRACT.md), and [VERIFICATION.md](VERIFICATION.md) are inherited repository policy.
 - `just vv` is the complete repository acceptance gate; targeted commands are subsets only.
+- [LexLean](https://github.com/UOR-Foundation/lexlean) and [PrismPM](https://github.com/UOR-Foundation/prismpm) maintain the upstream compiler and SDK tooling. See the project locks for the exact selected revisions.
+- License: [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), as declared in the workspace manifest.
