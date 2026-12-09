@@ -383,7 +383,10 @@ pub fn render_readme(graph: &AuthorityGraph) -> String {
     let _ = writeln!(out);
     let _ = writeln!(out, "Open the [browser client](https://uor-foundation.github.io/compression/) or choose a compatible native archive from [GitHub Releases](https://github.com/UOR-Foundation/compression/releases). See the [compression guide](docs/compression-guide.md#try-the-compressor) for installation context and verification steps.");
     let _ = writeln!(out);
-    let _ = writeln!(out, "With `uorc` available on your PATH, use a small file in a fresh scratch directory:");
+    let _ = writeln!(
+        out,
+        "With `uorc` available on your PATH, use a small file in a fresh scratch directory:"
+    );
     let _ = writeln!(out);
     let _ = writeln!(out, "```sh");
     let _ = writeln!(out, "uorc compress input.txt -o input.uorc");
@@ -630,7 +633,9 @@ mod tests {
         assert!(!readme.contains(".svg"));
         assert!(readme.contains(&format!("# {}", graph.charter.product_name)));
         assert!(readme.contains("](docs/compression-guide.md)"));
-        assert!(crate::repo_root().join("docs/compression-guide.md").is_file());
+        assert!(crate::repo_root()
+            .join("docs/compression-guide.md")
+            .is_file());
         for (label, heading) in [
             ("#quick-start", "## Quick start"),
             ("#compression-scheme", "## Compression scheme"),
